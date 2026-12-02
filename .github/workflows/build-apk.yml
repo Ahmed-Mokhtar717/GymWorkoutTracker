@@ -36,6 +36,33 @@ jobs:
       - name: Extract the uploaded project ZIP
         run: unzip -q GymWorkoutTracker-MultiPlans-Android.zip -d project-source
 
+      - name: Configure Compose Compiler Plugin
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          root = Path("project-source/GymWorkoutTracker_MultiPlans/build.gradle.kts")
+          app = Path("project-source/GymWorkoutTracker_MultiPlans/app/build.gradle.kts")
+
+          text = root.read_text()
+          old = 'id("org.jetbrains.kotlin.android") version "2.0.21" apply false'
+          new = old + '\n    id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false'
+
+          if new not in text:
+              assert old in text, "Kotlin plugin declaration not found in root Gradle file"
+              root.write_text(text.replace(old, new, 1))
+
+          text = app.read_text()
+          old = 'id("org.jetbrains.kotlin.android")'
+          new = old + '\n    id("org.jetbrains.kotlin.plugin.compose")'
+
+          if new not in text:
+              assert old in text, "Kotlin plugin declaration not found in app Gradle file"
+              app.write_text(text.replace(old, new, 1))
+
+          print("Compose Compiler Plugin configured successfully.")
+          PY
+
       - name: Build debug APK
         run: |
           gradle --no-daemon \
