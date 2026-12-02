@@ -37,7 +37,13 @@ jobs:
         run: unzip -q GymWorkoutTracker-MultiPlans-Android.zip -d project-source
 
       - name: Build debug APK
-        run: gradle --no-daemon --stacktrace -p project-source/GymWorkoutTracker_MultiPlans assembleDebug
+        run: |
+          gradle --no-daemon \
+          --stacktrace \
+          --info \
+          --console=plain \
+          -p project-source/GymWorkoutTracker_MultiPlans \
+          assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
